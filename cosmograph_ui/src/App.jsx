@@ -1,5 +1,6 @@
 import React, { useEffect,useRef } from 'react'
 import { Cosmograph,CosmographProvider } from '@cosmograph/react'
+import "./App.css"
 
 export default function App({ data }) {
   const cosmographRef = useRef(null)
