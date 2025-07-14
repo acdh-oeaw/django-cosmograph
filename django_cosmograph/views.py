@@ -15,7 +15,6 @@ class CosmographView(TemplateView):
         except json.JSONDecodeError:
             nodes, links = [], []
 
-        print("NODES", nodes, "LINKS", links)
         return nodes, links
 
     def get_context_data(self, **kwargs):
