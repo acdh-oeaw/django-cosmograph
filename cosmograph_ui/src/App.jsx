@@ -2,9 +2,23 @@ import React, { useEffect,useRef } from 'react'
 import { Cosmograph,CosmographProvider } from '@cosmograph/react'
 import "./App.css"
 
+
+
 export default function App({ data }) {
   const cosmographRef = useRef(null)
   const graphRef = useRef(null);
+
+  const {
+    backgroundColor = "transparent",
+    linkArrows = false,
+    scaleNodesOnZoom = false,
+    simulationGravity = 0.25,
+    simulationRepulsion = 1,
+    simulationRepulsionTheta = 1.15,
+    simulationLinkDistance = 10,
+    simulationFriction = 0.85,
+    showLinks = true,
+  } = data.params || {};
 
   const playPause = () => {
         if ((cosmographRef.current)?.isSimulationRunning) {
@@ -26,18 +40,18 @@ export default function App({ data }) {
       backgroundColor="transparent"
       nodes={data.nodes}
       links={data.links}
-      linkArrows={false}
+      linkArrows={linkArrows}
       nodeColor={(d) => d.colour ?? "blue"}
       nodeSize={(d) => d.size ?? 5}
-      scaleNodesOnZoom={false}
-      nodeLabelColor={(d) => d.colour ?? "#cccccc"}
+      scaleNodesOnZoom={scaleNodesOnZoom}
+      nodeLabelColor={(d) => d.colour ?? "blue"}
       nodeLabelAccessor={(d) => d.label}
-      simulationGravity={0.25}
-      simulationRepulsion={1}
-      simulationRepulsionTheta={1.15}
-      simulationLinkDistance={10}
-      simulationFriction={0.85}
-
+      simulationGravity={simulationGravity}
+      simulationRepulsion={simulationRepulsion}
+      simulationRepulsionTheta={simulationRepulsionTheta}
+      simulationLinkDistance={simulationLinkDistance}
+      simulationFriction={simulationFriction}
+      showLinks={showLinks}
     />
       <div className="controls">
         <button
