@@ -1,5 +1,7 @@
 from django.views.generic import TemplateView
 from django_cosmograph.views import CosmographView
+from django_cosmograph.utils import assign_node_sizes
+
 import random
 
 
@@ -28,6 +30,7 @@ class CustomCosmographView(CosmographView):
                 if source != target:
                     links.append({"source": source, "target": target})
 
+            nodes = assign_node_sizes(nodes, links)
             return nodes, links
 
-        return generate_graph(3000, 4000)
+        return generate_graph(600, 500)
