@@ -1,5 +1,7 @@
 from django.views.generic import TemplateView
 import json
+import seaborn
+from matplotlib.colors import to_hex
 
 
 class CosmographView(TemplateView):
@@ -40,10 +42,28 @@ class CosmographView(TemplateView):
         }
         return default_params
 
+    def get_legend(self, nodes, *args, **kwargs):
+        """
+        creates a qualitative colour map for the graph
+        based on "group" attribute of nodes.
+        Override this method to customize the legend.
+        """
+        if nodes:
+            groups = set(node.get("group", "default") for node in nodes)
+            colours = seaborn.color_palette("deep", n_colors=len(groups))
+            legend = [
+                {"group": group, "colour": to_hex(colour)}
+                for group, colour in zip(groups, colours)
+            ]
+            legend.sort(key=lambda x: x["group"])
+            return legend
+        return []
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         nodes, links = self.get_nodes_links()
         context["nodes_json"] = json.dumps(nodes)
         context["links_json"] = json.dumps(links)
         context["params_json"] = json.dumps(self.get_params())
+        context["legend_json"] = json.dumps(self.get_legend(nodes))
         return context
