@@ -98,12 +98,14 @@ version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "django" },
+    { name = "matplotlib" },
     { name = "seaborn" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=4.2,<6" },
+    { name = "matplotlib", specifier = ">=3.10.3" },
     { name = "seaborn", specifier = ">=0.13.2" },
 ]
 
