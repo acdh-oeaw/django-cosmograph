@@ -13,12 +13,12 @@ class CustomCosmographView(CosmographView):
 
     def get_nodes_links(self):
         def generate_graph(num_nodes=1000, num_links=3000):
-            colours = ["cyan", "crimson", "goldenrod"]
+            groups = ["Group A", "Group B", "Group C", "Group D"]
             nodes = [
                 {
                     "id": i,
                     "label": f"Node {i}",
-                    "colour": colours[random.randint(0, len(colours) - 1)],
+                    "group": groups[random.randint(0, len(groups) - 1)],
                 }
                 for i in range(num_nodes)
             ]
