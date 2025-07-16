@@ -1,7 +1,14 @@
 {# templates/django_cosmograph/cosmograph_partial.html #}
 {% load static %}
-
-<div id="cosmograph-root" data-nodes='{{ nodes_json }}' data-links='{{ links_json }}'>
+<div id="cosmograph-root" params='{{ params_json }}'
+     data-nodes='{{ nodes_json }}'
+     data-links='{{ links_json }}'>
+    <div class="cosmograph-container">
+        <div class="cosmograph-header">
+            <h1>Cosmograph Visualization</h1>
+        </div>
+        <div class="cosmograph-graph"></div>
+    </div>
 </div>
 
 <script type="module" src="{% static 'django_cosmograph/cosmograph.js' %}"></script>
