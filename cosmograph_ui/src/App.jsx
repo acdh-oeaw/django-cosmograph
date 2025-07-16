@@ -7,7 +7,7 @@ import "./App.css"
 export default function App({ data,params, legend }) {
   const cosmographRef = useRef(null)
   const graphRef = useRef(null);
-
+  const colourMap = Object.fromEntries(legend.map(({ group, colour }) => [group, colour]));
   const {
     backgroundColor = "transparent",
     linkArrows = false,
@@ -47,10 +47,10 @@ export default function App({ data,params, legend }) {
       links={data.links}
       linkArrows={linkArrows}
       renderLinks={renderLinks}
-      nodeColor={(d) => d.colour ?? "blue"}
+      nodeColor={(d) =>  colourMap[d.group] ?? "blue"}
       nodeSize={(d) => d.size ?? 5}
       scaleNodesOnZoom={scaleNodesOnZoom}
-      nodeLabelColor={(d) => d.colour ?? "blue"}
+      nodeLabelColor={(d) =>  colourMap[d.group] ?? "blue"}
       nodeLabelAccessor={(d) => d.label}
       simulationGravity={simulationGravity}
       simulationRepulsion={simulationRepulsion}
