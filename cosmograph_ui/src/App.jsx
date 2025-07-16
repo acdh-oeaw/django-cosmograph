@@ -4,7 +4,7 @@ import "./App.css"
 
 
 
-export default function App({ data }) {
+export default function App({ data,params }) {
   const cosmographRef = useRef(null)
   const graphRef = useRef(null);
 
@@ -13,13 +13,17 @@ export default function App({ data }) {
     linkArrows = false,
     scaleNodesOnZoom = false,
     simulationGravity = 0.25,
-    simulationRepulsion = 1,
-    simulationRepulsionTheta = 1.15,
-    simulationLinkDistance = 10,
+    simulationRepulsion = 0.1,
+    simulationRepulsionTheta = 1.7,
+    simulationLinkDistance = 2,
     simulationFriction = 0.85,
-    showLinks = true,
-  } = data.params || {};
-
+    simulationCenter = 0.0,
+    renderLinks = true,
+    simulationDecay = 1000,
+    simulationRepulsionFromMouse = 2.0,
+    simulationLinkSpring = 1.0
+  } = params || {};
+  console.log("PARAMS:", params);
   const playPause = () => {
         if ((cosmographRef.current)?.isSimulationRunning) {
             (cosmographRef.current)?.pause();
@@ -28,7 +32,8 @@ export default function App({ data }) {
         }
     }
   const fitView = () => {
-        (cosmographRef.current)?.fitView();
+    console.log("PARAMS:", params);
+    (cosmographRef.current)?.fitView();
         graphRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -37,10 +42,11 @@ export default function App({ data }) {
     <CosmographProvider>
     <Cosmograph
       ref={cosmographRef}
-      backgroundColor="transparent"
+      backgroundColor={backgroundColor}
       nodes={data.nodes}
       links={data.links}
       linkArrows={linkArrows}
+      renderLinks={renderLinks}
       nodeColor={(d) => d.colour ?? "blue"}
       nodeSize={(d) => d.size ?? 5}
       scaleNodesOnZoom={scaleNodesOnZoom}
@@ -50,8 +56,11 @@ export default function App({ data }) {
       simulationRepulsion={simulationRepulsion}
       simulationRepulsionTheta={simulationRepulsionTheta}
       simulationLinkDistance={simulationLinkDistance}
+      simulationLinkSpring={simulationLinkSpring}
       simulationFriction={simulationFriction}
-      showLinks={showLinks}
+      simulationDecay={simulationDecay}
+      simulationCenter={simulationCenter}
+      simulationRepulsionFromMouse={simulationRepulsionFromMouse}
     />
       <div className="controls">
         <button

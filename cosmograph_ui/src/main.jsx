@@ -9,5 +9,5 @@ const graphData = {
   nodes: JSON.parse(container.dataset.nodes || "[]"),
   links: JSON.parse(container.dataset.links || "[]"),
 }
-
-ReactDOM.createRoot(container).render(<App data={graphData} />)
+const params = JSON.parse(container.getAttribute("params") || "{}")
+ReactDOM.createRoot(container).render(<App data={graphData}  params={params} />)
