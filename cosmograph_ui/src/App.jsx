@@ -4,7 +4,7 @@ import "./App.css"
 
 
 
-export default function App({ data,params }) {
+export default function App({ data,params, legend }) {
   const cosmographRef = useRef(null)
   const graphRef = useRef(null);
 
