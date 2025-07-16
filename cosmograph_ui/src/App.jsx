@@ -15,7 +15,7 @@ function Legend({ legend, toggleGroup }) {
           />
 
           <span className="legend-dot" style={{ backgroundColor: colour }} ></span>
-          <span>{group}</span>
+          <span>{group} {selected}</span>
         </div>
       ))}
     </div>
@@ -26,11 +26,12 @@ function Legend({ legend, toggleGroup }) {
 export default function App({ data,params, legend:initialLegend }) {
   const cosmographRef = useRef(null)
   const graphRef = useRef(null);
-  const [legend, setLegend] = useState(initialLegend);
-  const selectedGroups = useMemo(() =>
-    Object.fromEntries(legend.map(({ group, selected }) => [group, selected])),
-    [legend]);
-
+  const [legend, setLegend] = useState(
+  initialLegend.map(item => ({ ...item, selected: item.selected ?? true }))
+);
+  const selectedGroups = Object.fromEntries(
+    legend.map(({ group, selected }) => [group, selected])
+  );
   useEffect(() => {
     graphRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
@@ -84,7 +85,6 @@ export default function App({ data,params, legend:initialLegend }) {
     }
   }
   const fitView = () => {
-    console.log("PARAMS:", params);
     (cosmographRef.current)?.fitView();
     graphRef.current?.scrollIntoView({ behavior: 'smooth' });
   }
