@@ -17,9 +17,33 @@ class CosmographView(TemplateView):
 
         return nodes, links
 
+    def get_params(self, *args, **kwargs):
+        """
+        override this method to return a dictionary of parameters
+        for cosmograph simulation.
+        Reference: https://cosmograph.app/docs/cosmograph/Cosmograph%20JavaScript/Cosmograph/#simulation-settings
+        """
+        default_params = {
+            "renderLinks": False,
+            "backgroundColor": "transparent",
+            "linkArrows": False,
+            "scaleNodesOnZoom": False,
+            "simulationGravity": 1.0,
+            "simulationRepulsion": 0.1,
+            "simulationRepulsionTheta": 1.7,
+            "simulationLinkSpring": 1.0,
+            "simulationLinkDistance": 2,
+            "simulationFriction": 0.85,
+            "simulationCenter": 1.0,
+            "simulationDecay": 1000,
+            "simulationRepulsionFromMouse": 2.0,
+        }
+        return default_params
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         nodes, links = self.get_nodes_links()
         context["nodes_json"] = json.dumps(nodes)
         context["links_json"] = json.dumps(links)
+        context["params_json"] = json.dumps(self.get_params())
         return context
