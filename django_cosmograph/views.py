@@ -52,7 +52,7 @@ class CosmographView(TemplateView):
             groups = set(node.get("group", "default") for node in nodes)
             colours = seaborn.color_palette("deep", n_colors=len(groups))
             legend = [
-                {"group": group, "colour": to_hex(colour)}
+                {"group": group, "colour": to_hex(colour), "selected": True}
                 for group, colour in zip(groups, colours)
             ]
             legend.sort(key=lambda x: x["group"])
