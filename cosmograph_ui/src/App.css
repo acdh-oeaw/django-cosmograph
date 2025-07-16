@@ -23,3 +23,29 @@ button.control-button{
   border-radius: 0.25rem;
   transition: background-color 0.2s;
 }
+
+.legend-box {
+  position: absolute;
+  top: 5rem;       /* top-20 */
+  right: 2.5rem;   /* right-10 */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1),
+              0 1px 2px rgba(0, 0, 0, 0.06); /* shadow */
+  padding: 1rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  z-index: 10;
+}
+
+.legend-box > * + * {
+  margin-top: 0.5rem; /* space-y-2 */
+}
+
+.legend-dot{
+  top: 5rem;
+  right: 2.5rem;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  z-index: 10;
+  margin-right:0.5rem;
+}
