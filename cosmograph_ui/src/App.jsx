@@ -2,6 +2,18 @@ import React, { useEffect,useRef } from 'react'
 import { Cosmograph,CosmographProvider } from '@cosmograph/react'
 import "./App.css"
 
+function Legend({ legend }) {
+  return (
+    <div className="legend-box">
+      {legend.map(({ group, colour }) => (
+        <div key={group} style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
+          <span className="legend-dot" style={{ backgroundColor: colour }} ></span>
+          <span>{group}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 
 export default function App({ data,params, legend }) {
@@ -39,6 +51,7 @@ export default function App({ data,params, legend }) {
 
   return (
     <div ref={graphRef}>
+      <Legend legend={legend} />
     <CosmographProvider>
     <Cosmograph
       ref={cosmographRef}
