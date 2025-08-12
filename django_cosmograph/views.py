@@ -3,6 +3,22 @@ import json
 import seaborn
 from matplotlib.colors import to_hex
 
+DEFAULT_COSMOGRAPH_PARAMS = {
+    "renderLinks": False,
+    "backgroundColor": "transparent",
+    "linkArrows": False,
+    "scaleNodesOnZoom": False,
+    "simulationGravity": 1.0,
+    "simulationRepulsion": 0.1,
+    "simulationRepulsionTheta": 1.7,
+    "simulationLinkSpring": 1.0,
+    "simulationLinkDistance": 2,
+    "simulationFriction": 0.85,
+    "simulationCenter": 1.0,
+    "simulationDecay": 1000,
+    "simulationRepulsionFromMouse": 2.0,
+}
+
 
 class CosmographView(TemplateView):
     template_name = "django_cosmograph/cosmograph.html"
@@ -25,22 +41,7 @@ class CosmographView(TemplateView):
         for cosmograph simulation.
         Reference: https://cosmograph.app/docs/cosmograph/Cosmograph%20JavaScript/Cosmograph/#simulation-settings
         """
-        default_params = {
-            "renderLinks": False,
-            "backgroundColor": "transparent",
-            "linkArrows": False,
-            "scaleNodesOnZoom": False,
-            "simulationGravity": 1.0,
-            "simulationRepulsion": 0.1,
-            "simulationRepulsionTheta": 1.7,
-            "simulationLinkSpring": 1.0,
-            "simulationLinkDistance": 2,
-            "simulationFriction": 0.85,
-            "simulationCenter": 1.0,
-            "simulationDecay": 1000,
-            "simulationRepulsionFromMouse": 2.0,
-        }
-        return default_params
+        return DEFAULT_COSMOGRAPH_PARAMS
 
     def get_legend(self, nodes, *args, **kwargs):
         """
