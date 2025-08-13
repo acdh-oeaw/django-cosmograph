@@ -1,10 +1,31 @@
 import { useEffect,useMemo, useState, useRef } from 'react'
 import { Cosmograph,CosmographProvider } from '@cosmograph/react'
-import "./App.css"
 
 function Legend({ legend, toggleGroup }) {
+  const legendBoxStyle = {
+    position: 'absolute',
+    top: '5rem',
+    right: '2.5rem',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)',
+    padding: '1rem',
+    borderRadius: '0.25rem',
+    fontSize: '0.875rem',
+    zIndex: 10
+  };
+  const legendDotStyle = {
+    backgroundColor: colour,
+    top: '5rem',
+    right: '2.5rem',
+    padding: '0.5rem',
+    borderRadius: '1rem',
+    fontSize: '0.75rem',
+    zIndex: 10,
+    marginRight: '0.5rem',
+    position: 'absolute'
+  }
+
   return (
-    <div className="legend-box">
+    <div style={legendBoxStyle} >
       {legend.map(({ group, colour, selected }) => (
         <div key={group} style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
           <input
@@ -14,7 +35,7 @@ function Legend({ legend, toggleGroup }) {
             style={{ marginRight: 8 }}
           />
 
-          <span className="legend-dot" style={{ backgroundColor: colour }} ></span>
+          <span style={legendDotStyle} ></span>
           <span>{group} {selected}</span>
         </div>
       ))}
@@ -89,6 +110,32 @@ export default function App({ data,params, legend:initialLegend }) {
     graphRef.current?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  // Styles
+  const controlsStyle = {
+    position: 'absolute',
+    top: '1.25rem',
+    left: 0,
+    marginLeft: '1.25rem',
+    marginRight: '1.25rem',
+    marginTop: '5rem',
+    marginBottom: '5rem',
+    display: 'flex',
+    gap: '0.5rem',
+    zIndex: 10
+  };
+
+  const controlButtonStyle = {
+    paddingLeft: '1rem',
+    paddingRight: '1rem',
+    paddingTop: '0.25rem',
+    paddingBottom: '0.25rem',
+    backgroundColor: '#f9fafb',
+    border: '1px solid #d1d5db',
+    color: '#1f2937',
+    borderRadius: '0.25rem',
+    transition: 'background-color 0.2s'
+  };
+
   return (
     <div ref={graphRef}>
       <CosmographProvider>
@@ -115,16 +162,16 @@ export default function App({ data,params, legend:initialLegend }) {
           simulationCenter={simulationCenter}
           simulationRepulsionFromMouse={simulationRepulsionFromMouse}
         />
-        <div className="controls">
+        <div style={controlsStyle}>
           <button
             onClick={playPause}
-            className="control-button"
+            style={controlButtonStyle}
           >
             Pause/Play
           </button>
           <button
             onClick={fitView}
-            className="control-button"
+            style={controlButtonStyle}
           >
             Fit
           </button>
