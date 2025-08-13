@@ -13,7 +13,6 @@ function Legend({ legend, toggleGroup }) {
     zIndex: 10
   };
   const legendDotStyle = {
-    backgroundColor: colour,
     top: '5rem',
     right: '2.5rem',
     padding: '0.5rem',
@@ -35,7 +34,10 @@ function Legend({ legend, toggleGroup }) {
             style={{ marginRight: 8 }}
           />
 
-          <span style={legendDotStyle} ></span>
+          <span style={{
+            ...legendDotStyle,
+            backgroundColor: colour
+          }} ></span>
           <span>{group} {selected}</span>
         </div>
       ))}
