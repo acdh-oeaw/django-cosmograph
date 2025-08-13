@@ -20,7 +20,6 @@ function Legend({ legend, toggleGroup }) {
     fontSize: '0.75rem',
     zIndex: 10,
     marginRight: '0.5rem',
-    position: 'absolute'
   }
 
   return (
