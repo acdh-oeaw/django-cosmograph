@@ -4,7 +4,7 @@ import seaborn
 from matplotlib.colors import to_hex
 
 DEFAULT_COSMOGRAPH_PARAMS = {
-    "renderLinks": False,
+    "renderLinks": True,
     "backgroundColor": "transparent",
     "linkArrows": False,
     "scaleNodesOnZoom": False,
