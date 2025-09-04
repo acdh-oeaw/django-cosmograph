@@ -72,7 +72,11 @@ export default function App({ data,params, legend:initialLegend }) {
     renderLinks = true,
     simulationDecay = 1000,
     simulationRepulsionFromMouse = 2.0,
-    simulationLinkSpring = 1.0
+    simulationLinkSpring = 1.0,
+    curvedLinks = false,
+    curvedLinkSegments = 19,
+    curvedLinkWeight = 0.8,
+    curvedLinkControlPointDistance = 0.5
   } = params || {};
 
   const graphNodeMap = useMemo(
@@ -162,6 +166,10 @@ export default function App({ data,params, legend:initialLegend }) {
           simulationDecay={simulationDecay}
           simulationCenter={simulationCenter}
           simulationRepulsionFromMouse={simulationRepulsionFromMouse}
+          curvedLinks={curvedLinks}
+          curvedLinkSegments={curvedLinkSegments}
+          curvedLinkWeight={curvedLinkWeight}
+          curvedLinkControlPointDistance={curvedLinkControlPointDistance}
         />
         <div style={controlsStyle}>
           <button
