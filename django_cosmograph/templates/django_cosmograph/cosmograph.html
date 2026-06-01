@@ -1,9 +1,5 @@
-{% extends "base.html" %}
-{% load static %}
-{% block head %}
-{{ block.super }}
-{% endblock head %}
+{% extends parent_template|default:"django_cosmograph/base.html" %}
 
-{% block content %}
+{% block dc_content %}
 {% include "django_cosmograph/cosmograph_partial.html" %}
-{% endblock content %}
+{% endblock dc_content %}
