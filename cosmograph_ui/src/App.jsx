@@ -1,5 +1,9 @@
-import { useEffect,useMemo, useState, useRef } from 'react'
-import { Cosmograph,CosmographProvider } from '@cosmograph/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Cosmograph,
+  CosmographProvider,
+  prepareCosmographData
+} from '@cosmograph/react'
 
 function Legend({ legend, toggleGroup }) {
   const legendBoxStyle = {
@@ -7,61 +11,174 @@ function Legend({ legend, toggleGroup }) {
     top: '5rem',
     right: '2.5rem',
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)',
+    background: '#fff',
     padding: '1rem',
     borderRadius: '0.25rem',
     fontSize: '0.875rem',
     zIndex: 10
-  };
+  }
+
   const legendDotStyle = {
-    top: '5rem',
-    right: '2.5rem',
-    padding: '0.5rem',
-    borderRadius: '1rem',
-    fontSize: '0.75rem',
-    zIndex: 10,
+    width: '0.9rem',
+    height: '0.9rem',
+    display: 'inline-block',
+    borderRadius: '9999px',
     marginRight: '0.5rem',
+    flexShrink: 0
   }
 
   return (
-    <div style={legendBoxStyle} >
+    <div style={legendBoxStyle}>
       {legend.map(({ group, colour, selected }) => (
-        <div key={group} style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
+        <label
+          key={group}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            marginBottom: 6,
+            cursor: 'pointer'
+          }}
+        >
           <input
             type="checkbox"
             checked={selected}
             onChange={() => toggleGroup(group)}
-            style={{ marginRight: 8 }}
           />
-
-          <span style={{
-            ...legendDotStyle,
-            backgroundColor: colour
-          }} ></span>
-          <span>{group} {selected}</span>
-        </div>
+          <span
+            style={{
+              ...legendDotStyle,
+              backgroundColor: colour
+            }}
+          />
+          <span>{group}</span>
+        </label>
       ))}
     </div>
-  );
+  )
 }
 
-
-export default function App({ data,params, legend:initialLegend }) {
+export default function App({ data, params, legend: initialLegend }) {
   const cosmographRef = useRef(null)
-  const graphRef = useRef(null);
-  const [legend, setLegend] = useState(
-  initialLegend.map(item => ({ ...item, selected: item.selected ?? true }))
-);
-  const selectedGroups = Object.fromEntries(
-    legend.map(({ group, selected }) => [group, selected])
-  );
-  useEffect(() => {
-    graphRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+  const graphRef = useRef(null)
 
-  const colourMap = Object.fromEntries(legend.map(({ group, colour }) => [group, colour]));
+  const [legend, setLegend] = useState(() =>
+    (Array.isArray(initialLegend) ? initialLegend : []).map(item => ({
+      ...item,
+      selected: item.selected ?? true
+    }))
+  )
+
+  useEffect(() => {
+    setLegend(
+      (Array.isArray(initialLegend) ? initialLegend : []).map(item => ({
+        ...item,
+        selected: item.selected ?? true
+      }))
+    )
+  }, [initialLegend])
+
+  const [prepared, setPrepared] = useState(null)
+
+  const selectedGroups = useMemo(
+    () => Object.fromEntries(legend.map(({ group, selected }) => [group, selected])),
+    [legend]
+  )
+
+  const colourMap = useMemo(
+    () => Object.fromEntries(legend.map(({ group, colour }) => [group, colour])),
+    [legend]
+  )
+
+  const safeNodes = useMemo(
+    () => (Array.isArray(data?.nodes) ? data.nodes : []),
+    [data?.nodes]
+  )
+
+  const safeLinks = useMemo(
+    () => (Array.isArray(data?.links) ? data.links : []),
+    [data?.links]
+  )
+
+  const graphNodeMap = useMemo(
+    () => Object.fromEntries(safeNodes.map(n => [String(n.id), n])),
+    [safeNodes]
+  )
+
+  const filteredGraph = useMemo(() => {
+    const nodes = safeNodes
+      .filter(node => selectedGroups[node.group] !== false)
+      .map(node => ({
+        ...node,
+        id: String(node.id),
+        color: colourMap[node.group] ?? '#3b82f6',
+        size: Number(node.size) || 5
+      }))
+
+    const visibleNodeIds = new Set(nodes.map(node => node.id))
+
+    const links = safeLinks
+      .map(link => ({
+        ...link,
+        source: String(link.source),
+        target: String(link.target)
+      }))
+      .filter(link => {
+        const sourceNode = graphNodeMap[link.source]
+        const targetNode = graphNodeMap[link.target]
+
+        if (!sourceNode || !targetNode) return false
+        return visibleNodeIds.has(link.source) && visibleNodeIds.has(link.target)
+      })
+
+    return { nodes, links }
+  }, [safeNodes, safeLinks, selectedGroups, colourMap, graphNodeMap])
+
+  const dataConfig = useMemo(
+    () => ({
+      points: {
+        pointIdBy: 'id',
+        pointLabelBy: 'label',
+        pointColorBy: 'color',
+        pointColorStrategy: 'direct',
+        pointSizeBy: 'size'
+      },
+      links: {
+        linkSourceBy: 'source',
+        linkTargetsBy: ['target']
+      }
+    }),
+    []
+  )
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function run() {
+      const result = await prepareCosmographData(
+        dataConfig,
+        filteredGraph.nodes,
+        filteredGraph.links
+      )
+
+      if (!cancelled) {
+        setPrepared(result ?? null)
+      }
+    }
+
+    run()
+
+    return () => {
+      cancelled = true
+    }
+  }, [dataConfig, filteredGraph])
+
+  useEffect(() => {
+    graphRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [])
+
   const {
-    backgroundColor = "transparent",
-    linkArrows = false,
+    backgroundColor = 'transparent',
     scaleNodesOnZoom = false,
     simulationGravity = 0.25,
     simulationRepulsion = 0.1,
@@ -77,57 +194,42 @@ export default function App({ data,params, legend:initialLegend }) {
     curvedLinkSegments = 19,
     curvedLinkWeight = 0.8,
     curvedLinkControlPointDistance = 0.5
-  } = params || {};
+  } = params || {}
 
-  const graphNodeMap = useMemo(
-    () => Object.fromEntries(data.nodes.map(n => [n.id, n])),
-    [data.nodes]
-  );
-  const filteredGraph = useMemo(
-    () => ({
-      nodes: data.nodes.filter(
-        node => selectedGroups[node.group]
-      ),
-      links: data.links.filter(
-        link =>
-        selectedGroups[graphNodeMap[link.source].group] &&
-          selectedGroups[graphNodeMap[link.target].group]
-      ),
-    }),
-    [data.nodes, data.links, graphNodeMap, selectedGroups]
-  );
-
-  const toggleGroup = (group) => {
-    setLegend(legend.map(item =>
-      item.group === group ? { ...item, selected: !item.selected } : item
-    ));
-  };
+  const toggleGroup = group => {
+    setLegend(prev =>
+      prev.map(item =>
+        item.group === group ? { ...item, selected: !item.selected } : item
+      )
+    )
+  }
 
   const playPause = () => {
-    if ((cosmographRef.current)?.isSimulationRunning) {
-      (cosmographRef.current)?.pause();
+    const cg = cosmographRef.current
+    if (!cg) return
+
+    if (cg.isSimulationRunning) {
+      cg.pause?.()
     } else {
-      (cosmographRef.current)?.start();
+      cg.start?.()
     }
   }
+
   const fitView = () => {
-    (cosmographRef.current)?.fitView();
-    graphRef.current?.scrollIntoView({ behavior: 'smooth' });
+    cosmographRef.current?.fitView?.()
+    graphRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  // Styles
   const controlsStyle = {
     position: 'absolute',
     top: '1.25rem',
     left: 0,
     marginLeft: '1.25rem',
-    marginRight: '1.25rem',
     marginTop: '5rem',
-    marginBottom: '5rem',
     display: 'flex',
     gap: '0.5rem',
     zIndex: 10
-  };
+  }
 
   const controlButtonStyle = {
     paddingLeft: '1rem',
@@ -138,50 +240,55 @@ export default function App({ data,params, legend:initialLegend }) {
     border: '1px solid #d1d5db',
     color: '#1f2937',
     borderRadius: '0.25rem',
-    transition: 'background-color 0.2s'
-  };
+    transition: 'background-color 0.2s',
+    cursor: 'pointer'
+  }
+
+  const wrapperStyle = {
+    position: 'relative',
+    width: '100%',
+    height: '100vh',
+    minHeight: '600px'
+  }
 
   return (
-    <div ref={graphRef}>
-      <CosmographProvider>
+    <div ref={graphRef} style={wrapperStyle}>
+      <CosmographProvider
+        nodes={filteredGraph.nodes}
+        links={filteredGraph.links}
+      >
         <Legend legend={legend} toggleGroup={toggleGroup} />
-        <Cosmograph
-          ref={cosmographRef}
-          backgroundColor={backgroundColor}
-          nodes={filteredGraph.nodes}
-          links={filteredGraph.links}
-          linkArrows={linkArrows}
-          renderLinks={renderLinks}
-          nodeColor={(d) =>  colourMap[d.group] ?? "blue"}
-          nodeSize={(d) => d.size ?? 5}
-          scaleNodesOnZoom={scaleNodesOnZoom}
-          nodeLabelColor={(d) =>  colourMap[d.group] ?? "blue"}
-          nodeLabelAccessor={(d) => d.label}
-          simulationGravity={simulationGravity}
-          simulationRepulsion={simulationRepulsion}
-          simulationRepulsionTheta={simulationRepulsionTheta}
-          simulationLinkDistance={simulationLinkDistance}
-          simulationLinkSpring={simulationLinkSpring}
-          simulationFriction={simulationFriction}
-          simulationDecay={simulationDecay}
-          simulationCenter={simulationCenter}
-          simulationRepulsionFromMouse={simulationRepulsionFromMouse}
-          curvedLinks={curvedLinks}
-          curvedLinkSegments={curvedLinkSegments}
-          curvedLinkWeight={curvedLinkWeight}
-          curvedLinkControlPointDistance={curvedLinkControlPointDistance}
-        />
+
+        {prepared && (
+          <Cosmograph
+            ref={cosmographRef}
+            points={prepared.points}
+            links={prepared.links}
+            {...prepared.cosmographConfig}
+            backgroundColor={backgroundColor}
+            scaleNodesOnZoom={scaleNodesOnZoom}
+            simulationGravity={simulationGravity}
+            simulationRepulsion={simulationRepulsion}
+            simulationRepulsionTheta={simulationRepulsionTheta}
+            simulationLinkDistance={simulationLinkDistance}
+            simulationFriction={simulationFriction}
+            simulationCenter={simulationCenter}
+            renderLinks={renderLinks}
+            simulationDecay={simulationDecay}
+            simulationRepulsionFromMouse={simulationRepulsionFromMouse}
+            simulationLinkSpring={simulationLinkSpring}
+            curvedLinks={curvedLinks}
+            curvedLinkSegments={curvedLinkSegments}
+            curvedLinkWeight={curvedLinkWeight}
+            curvedLinkControlPointDistance={curvedLinkControlPointDistance}
+          />
+        )}
+
         <div style={controlsStyle}>
-          <button
-            onClick={playPause}
-            style={controlButtonStyle}
-          >
+          <button onClick={playPause} style={controlButtonStyle}>
             Pause/Play
           </button>
-          <button
-            onClick={fitView}
-            style={controlButtonStyle}
-          >
+          <button onClick={fitView} style={controlButtonStyle}>
             Fit
           </button>
         </div>
