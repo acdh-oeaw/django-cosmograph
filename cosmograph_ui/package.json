@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@cosmograph/cosmograph": "^1.4.2",
-    "@cosmograph/react": "^1.4.2",
+    "@cosmograph/cosmograph": "^2.3.2",
+    "@cosmograph/react": "^2.3.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
