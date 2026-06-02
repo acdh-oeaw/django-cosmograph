@@ -1,6 +1,7 @@
 {# templates/django_cosmograph/cosmograph_partial.html #}
 {% load static %}
 <div id="cosmograph-root"
+     style="width:100%;height:600px;min-height:400px;"
      params='{{ params_json|default:"{}" }}'
      data-nodes='{{ nodes_json|default:"[]" }}'
      data-links='{{ links_json|default:"[]" }}'
@@ -8,3 +9,15 @@
 </div>
 
 <script type="module" src="{% static 'django_cosmograph/cosmograph.js' %}"></script>
+<script>
+     try {
+          const root = document.getElementById('cosmograph-root');
+          const nodes = JSON.parse(root.dataset.nodes || '[]');
+          const links = JSON.parse(root.dataset.links || '[]');
+          const params = JSON.parse(root.getAttribute('params') || '{}');
+          const legend = JSON.parse(root.getAttribute('legend') || '{}');
+          console.info('Cosmograph debug — nodes:', nodes.length, 'links:', links.length, 'params:', params, 'legend:', legend);
+     } catch (e) {
+          console.warn('Cosmograph debug: failed to parse dataset', e);
+     }
+</script>
