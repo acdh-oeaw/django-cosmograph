@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: path.resolve(__dirname, '../django_cosmograph/static/django_cosmograph'),
-    emptyOutDir: true,
+    // keep existing files (e.g. manually added CSS) in the output dir
+    emptyOutDir: false,
     rollupOptions: {
       input: path.resolve(__dirname, 'src/main.jsx'),
       output: {
